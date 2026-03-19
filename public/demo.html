@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shadow Land - 미리보기 (로컬 데모)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <style>
+    /* 핵심 CSS 인라인 (독립 미리보기용) */
+    :root {
+      --bg-deep: #0a0a1a;--bg-dark: #0f0f28;--bg-mid: #141432;--bg-panel: #1a1a3e;--bg-card: #1e1e48;
+      --gold: #c4a35a;--gold-bright: #f0c050;--gold-dim: #8a7240;--red-danger: #e63946;--green-safe: #2dc653;
+      --blue-citizen: #4a9eff;--teal-tanker: #00e5cc;--mafia-red: #e63946;--spy-purple: #9b5de5;
+      --text-primary: #e8e0d0;--text-secondary: #a09070;--text-dim: #60506a;
+      --border-subtle: rgba(196,163,90,0.2);--border-glow: rgba(196,163,90,0.5);
+      --ff-title: 'Cinzel',serif;--ff-body: 'Rajdhani',sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html,body{min-height:100vh;background:var(--bg-deep);color:var(--text-primary);font-family:var(--ff-body);overflow-x:hidden;}
+    .game-title{font-family:var(--ff-title);font-size:clamp(2rem,5vw,3.8rem);font-weight:900;
+      background:linear-gradient(135deg,#c4a35a 0%,#f0c050 40%,#c4a35a 60%,#8a6020 100%);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+      letter-spacing:0.2em;filter:drop-shadow(0 0 20px rgba(196,163,90,0.6));}
+    .demo-header{text-align:center;padding:40px 20px 24px;border-bottom:1px solid var(--border-subtle);}
+    .demo-subtitle{color:var(--text-secondary);font-size:1rem;margin-top:8px;letter-spacing:0.1em;}
+    .demo-note{color:var(--gold);font-size:0.85rem;margin-top:12px;padding:8px 20px;border:1px solid var(--border-subtle);border-radius:20px;display:inline-block;}
+    .demo-body{max-width:1200px;margin:0 auto;padding:32px 20px;}
+
+    /* 맵 데모 */
+    .map-demo{background:var(--bg-panel);border:1px solid var(--border-glow);border-radius:16px;padding:24px;margin-bottom:28px;}
+    .map-demo h2{font-family:var(--ff-title);color:var(--gold);margin-bottom:16px;font-size:1.2rem;}
+    .map-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+    .zone-tile{position:relative;border-radius:10px;overflow:hidden;border:2px solid var(--border-subtle);min-height:130px;cursor:pointer;transition:all 0.2s;}
+    .zone-tile:hover{border-color:var(--gold);transform:scale(1.02);box-shadow:0 0 20px rgba(196,163,90,0.4);}
+    .zone-tile.my-zone{border-color:var(--blue-citizen);box-shadow:0 0 15px rgba(74,158,255,0.4);}
+    .zone-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(0.6);}
+    .zone-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,0.5)60%,rgba(0,0,0,0.85)100%);}
+    .zone-name{position:absolute;bottom:6px;left:4px;right:4px;font-family:var(--ff-title);font-size:0.65rem;font-weight:600;color:white;text-shadow:0 1px 4px rgba(0,0,0,0.9);text-align:center;z-index:3;}
+    .zone-icons{position:absolute;top:6px;left:5px;font-size:0.85rem;z-index:3;}
+    .zone-players-row{position:absolute;top:4px;right:4px;display:flex;gap:2px;z-index:3;}
+    .p-avatar{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;font-size:0.5rem;font-weight:700;}
+    .me-badge{position:absolute;top:4px;left:4px;background:rgba(74,158,255,0.7);color:white;font-size:0.52rem;font-weight:700;padding:1px 5px;border-radius:4px;z-index:4;}
+
+    /* 역할 카드 데모 */
+    .roles-demo{background:var(--bg-panel);border:1px solid var(--border-glow);border-radius:16px;padding:24px;margin-bottom:28px;}
+    .roles-demo h2{font-family:var(--ff-title);color:var(--gold);margin-bottom:16px;font-size:1.2rem;}
+    .roles-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+    .role-card{background:var(--bg-dark);border:1px solid var(--border-subtle);border-radius:12px;padding:16px 12px;text-align:center;transition:all 0.2s;}
+    .role-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,0.4);}
+    .role-icon{font-size:2.5rem;margin-bottom:8px;}
+    .role-name{font-family:var(--ff-title);font-size:0.9rem;font-weight:700;margin-bottom:4px;}
+    .role-team{font-size:0.7rem;padding:2px 10px;border-radius:10px;font-weight:600;display:inline-block;margin-bottom:8px;}
+    .role-desc{font-size:0.73rem;color:var(--text-secondary);line-height:1.5;}
+    .citizen{color:#4a9eff;}.citizen .role-team{background:rgba(74,158,255,0.15);border:1px solid #4a9eff;}
+    .tanker{color:#00e5cc;}.tanker .role-team{background:rgba(0,229,204,0.15);border:1px solid #00e5cc;}
+    .healer{color:#2dc653;}.healer .role-team{background:rgba(45,198,83,0.15);border:1px solid #2dc653;}
+    .mafia{color:#e63946;}.mafia .role-team{background:rgba(230,57,70,0.15);border:1px solid #e63946;}
+    .spy{color:#9b5de5;}.spy .role-team{background:rgba(155,93,229,0.15);border:1px solid #9b5de5;}
+
+    /* 사망 알림 데모 */
+    .alert-demo{background:var(--bg-panel);border:1px solid var(--border-glow);border-radius:16px;padding:24px;}
+    .alert-demo h2{font-family:var(--ff-title);color:var(--gold);margin-bottom:16px;font-size:1.2rem;}
+    .alert-items{display:flex;flex-direction:column;gap:8px;}
+    .alert-item{padding:10px 16px;border-radius:8px;font-size:0.88rem;border-left:3px solid;}
+    .alert-death{background:rgba(230,57,70,0.1);border-color:var(--red-danger);color:#ff9090;}
+    .alert-zone{background:rgba(255,165,0,0.08);border-color:orange;color:orange;}
+    .alert-ping{background:rgba(45,198,83,0.08);border-color:var(--green-safe);color:#80ff90;}
+    .alert-event{background:rgba(196,163,90,0.08);border-color:var(--gold);color:var(--gold);}
+
+    @keyframes titleGlow{from{filter:drop-shadow(0 0 10px rgba(196,163,90,0.4));}to{filter:drop-shadow(0 0 30px rgba(196,163,90,0.9));}}
+    .game-title{animation:titleGlow 3s ease-in-out infinite alternate;}
+  </style>
+</head>
+<body>
+  <div class="demo-header">
+    <h1 class="game-title">SHADOW LAND</h1>
+    <p class="demo-subtitle">🌑 7인 다크 판타지 멀티플레이어 전략 게임 — 로컬 미리보기</p>
+    <span class="demo-note">⚠️ 이것은 UI 미리보기입니다. 실제 게임은 Node.js 서버 실행 후 index.html에서 플레이하세요.</span>
+  </div>
+
+  <div class="demo-body">
+
+    <!-- 맵 미리보기 -->
+    <div class="map-demo">
+      <h2><i class="fas fa-map"></i> 🗺️ 섀도우 랜드 — 15개 구역 지도</h2>
+      <div class="map-grid" id="demoMap"></div>
+    </div>
+
+    <!-- 역할 카드 -->
+    <div class="roles-demo">
+      <h2><i class="fas fa-masks-theater"></i> 🎭 역할 카드 (게임 중 자신의 역할만 공개)</h2>
+      <div class="roles-grid">
+        <div class="role-card citizen">
+          <div class="role-icon">🧑‍🤝‍🧑</div>
+          <div class="role-name">시민</div>
+          <div class="role-team">시민 팀</div>
+          <div class="role-desc">직접 전투 불가. 지형 활용, 핑 전송, 빠른 이동으로 탱커/힐러를 지원한다.</div>
+        </div>
+        <div class="role-card tanker">
+          <div class="role-icon">🛡️</div>
+          <div class="role-name">탱커</div>
+          <div class="role-team">시민 팀</div>
+          <div class="role-desc">전투 가능. 시민과 같은 구역에 있을 때 방어력 +50%. 시민 없이는 약해진다.</div>
+        </div>
+        <div class="role-card healer">
+          <div class="role-icon">💚</div>
+          <div class="role-name">힐러</div>
+          <div class="role-team">시민 팀</div>
+          <div class="role-desc">전투 가능. 시민과 같은 구역에 있을 때 치유력 +50%, 팀원 회복 가능.</div>
+        </div>
+        <div class="role-card mafia">
+          <div class="role-icon">🎭</div>
+          <div class="role-name">마피아</div>
+          <div class="role-team">마피아 팀</div>
+          <div class="role-desc">전체 맵 시야. 카메라 최대 3개 설치. 시민팀 합산 능력치 ≥ 본인이면 처형 위험.</div>
+        </div>
+        <div class="role-card spy">
+          <div class="role-icon">🕵️</div>
+          <div class="role-name">스파이</div>
+          <div class="role-team">마피아 팀</div>
+          <div class="role-desc">마피아 팀. 시민과 같은 구역에 있으면 50% 확률로 핑 정보를 교란시킨다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 알림/이벤트 로그 데모 -->
+    <div class="alert-demo">
+      <h2><i class="fas fa-scroll"></i> 📋 이벤트 로그 & 알림 예시</h2>
+      <div class="alert-items">
+        <div class="alert-item alert-death">💀 용사123이(가) 어둠의 요새에서 쓰러졌습니다!</div>
+        <div class="alert-item alert-death">⚖️ 다크로드이(가) 산 정상에서 처형되었습니다!</div>
+        <div class="alert-item alert-zone">⚠️ 독 늪지이(가) 다음 턴에 붕괴됩니다! 즉시 대피하세요!</div>
+        <div class="alert-item alert-zone">💥 독 늪지이(가) 붕괴되었습니다!</div>
+        <div class="alert-item alert-ping">📍 영웅A의 핑: 어둠의 숲 → "탱커 여기로 와!"</div>
+        <div class="alert-item alert-event">⚔️ 영웅B: 크리스탈 골렘에게 45 피해, 10 받음</div>
+        <div class="alert-item alert-event">💎 크리스탈 골렘 처치! 능력치 +4 (영웅B, 영웅C)</div>
+        <div class="alert-item alert-event">✨ 영웅A: 마력의 제단 사용 — 팀 전체 능력치 +3</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // 데모 맵 렌더링
+    const ZONES = [
+      {id:0, name:'황금 평원',    type:'plains',    img:'images/terrain_plains.png'},
+      {id:1, name:'어둠의 숲',    type:'forest',    img:'images/terrain_forest.png'},
+      {id:2, name:'바위 언덕',    type:'hills',     img:'images/terrain_hills.png'},
+      {id:3, name:'수정 동굴',    type:'cave',      img:'images/terrain_cave.png'},
+      {id:4, name:'독 늪지',      type:'swamp',     img:'images/terrain_swamp.png'},
+      {id:5, name:'폐허 마을',    type:'village',   img:'images/terrain_village.png'},
+      {id:6, name:'용암 지대',    type:'lava',      img:'images/terrain_lava.png'},
+      {id:7, name:'고대 신전',    type:'temple',    img:'images/terrain_temple.png'},
+      {id:8, name:'광산 갱도',    type:'mine',      img:'images/terrain_mine.png'},
+      {id:9, name:'얼음 설원',    type:'tundra',    img:'images/terrain_tundra.png'},
+      {id:10,name:'사막 오아시스',type:'desert',    img:'images/terrain_desert.png'},
+      {id:11,name:'어둠의 요새',  type:'fortress',  img:'images/terrain_fortress.png'},
+      {id:12,name:'묘지',         type:'graveyard', img:'images/terrain_cave.png'},
+      {id:13,name:'절벽 해안',    type:'coast',     img:'images/terrain_hills.png'},
+      {id:14,name:'산 정상',      type:'mountain',  img:'images/terrain_hills.png'},
+    ];
+
+    const DEMO_PLAYERS = [
+      {name:'용사A', color:'#4a9eff', zone:0}, // 시민 (나)
+      {name:'전사B', color:'#00e5cc', zone:2}, // 탱커
+      {name:'힐러C', color:'#2dc653', zone:7}, // 힐러
+      {name:'???',   color:'#e63946', zone:11},// 마피아 (숨김)
+    ];
+
+    const DEMO_MONSTERS = {0:'🐺', 1:'👻🐺', 2:'🦅', 3:'💎', 4:'🧟', 5:'📦⚗️',
+      6:'🔥💎', 7:'🔮🕯️', 8:'📦💀', 9:'👻🌀', 10:'🦅💀', 11:'🐺🔥', 12:'👻💀', 13:'🦅📦', 14:'💎🔮'};
+
+    const grid = document.getElementById('demoMap');
+    ZONES.forEach(zone => {
+      const tile = document.createElement('div');
+      tile.className = 'zone-tile' + (zone.id === 0 ? ' my-zone' : '');
+
+      const bg = document.createElement('div');
+      bg.className = 'zone-bg';
+      bg.style.backgroundImage = `url(${zone.img})`;
+
+      const overlay = document.createElement('div');
+      overlay.className = 'zone-overlay';
+
+      // 플레이어
+      const pRow = document.createElement('div');
+      pRow.className = 'zone-players-row';
+      DEMO_PLAYERS.forEach(p => {
+        if (p.zone === zone.id) {
+          const av = document.createElement('div');
+          av.className = 'p-avatar';
+          av.style.background = p.color;
+          av.textContent = p.name[0];
+          pRow.appendChild(av);
+        }
+      });
+
+      // 아이콘
+      const icons = document.createElement('div');
+      icons.className = 'zone-icons';
+      icons.textContent = DEMO_MONSTERS[zone.id] || '';
+
+      const name = document.createElement('div');
+      name.className = 'zone-name';
+      name.textContent = zone.name;
+
+      tile.appendChild(bg);
+      tile.appendChild(overlay);
+      if (zone.id === 0) {
+        const badge = document.createElement('div');
+        badge.className = 'me-badge';
+        badge.textContent = '위치';
+        tile.appendChild(badge);
+      }
+      tile.appendChild(pRow);
+      tile.appendChild(icons);
+      tile.appendChild(name);
+      grid.appendChild(tile);
+    });
+  </script>
+</body>
+</html>

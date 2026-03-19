@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shadow Land - 어둠의 땅</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/lobby.css">
+</head>
+<body>
+  <!-- 파티클 배경 -->
+  <div class="particles" id="particles"></div>
+
+  <!-- 메인 로비 컨테이너 -->
+  <div class="lobby-wrapper">
+    <!-- 헤더 -->
+    <header class="lobby-header">
+      <div class="title-decoration left"><span></span><span></span><span></span></div>
+      <div class="title-block">
+        <h1 class="game-title">SHADOW LAND</h1>
+        <p class="game-subtitle">어둠의 땅 — 7인 다크 판타지 전략 게임</p>
+      </div>
+      <div class="title-decoration right"><span></span><span></span><span></span></div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="lobby-main">
+
+      <!-- 입장 패널 (초기 화면) -->
+      <section class="panel entry-panel" id="entryPanel">
+        <div class="panel-inner">
+          <h2 class="panel-title"><i class="fas fa-dungeon"></i> 게임 입장</h2>
+          <div class="input-group">
+            <label for="playerName"><i class="fas fa-user"></i> 닉네임</label>
+            <input type="text" id="playerName" placeholder="영웅의 이름을 입력하세요" maxlength="12" autocomplete="off">
+          </div>
+          <div class="input-group">
+            <label for="roomId"><i class="fas fa-door-open"></i> 방 코드</label>
+            <input type="text" id="roomId" placeholder="방 코드를 입력하세요" maxlength="20" autocomplete="off">
+          </div>
+          <div class="entry-buttons">
+            <button class="btn btn-primary" id="joinBtn" onclick="lobby.joinRoom()">
+              <i class="fas fa-sign-in-alt"></i> 방 입장
+            </button>
+            <button class="btn btn-secondary" id="createBtn" onclick="lobby.createRoom()">
+              <i class="fas fa-plus-circle"></i> 방 만들기
+            </button>
+          </div>
+          <p class="entry-hint"><i class="fas fa-info-circle"></i> 방을 만들면 자동으로 6자리 코드가 생성됩니다</p>
+        </div>
+      </section>
+
+      <!-- 로비 패널 (입장 후) -->
+      <section class="panel lobby-panel hidden" id="lobbyPanel">
+        <div class="lobby-content">
+
+          <!-- 왼쪽: 플레이어 슬롯 -->
+          <div class="players-section">
+            <div class="section-header">
+              <h2><i class="fas fa-users"></i> 플레이어 <span id="playerCount">0</span>/7</h2>
+              <div class="room-code-display">
+                방 코드: <span id="displayRoomId" class="code-badge">------</span>
+                <button class="btn-copy" onclick="lobby.copyRoomCode()"><i class="fas fa-copy"></i></button>
+              </div>
+            </div>
+
+            <div class="player-slots" id="playerSlots">
+              <!-- 동적으로 생성 -->
+            </div>
+
+            <div class="lobby-actions">
+              <button class="btn btn-ready" id="readyBtn" onclick="lobby.toggleReady()">
+                <i class="fas fa-check-circle"></i> 준비
+              </button>
+              <button class="btn btn-start hidden" id="startBtn" onclick="lobby.startGame()">
+                <i class="fas fa-play-circle"></i> 게임 시작
+              </button>
+            </div>
+
+            <div class="start-hint" id="startHint">
+              <i class="fas fa-lock"></i> 모든 플레이어가 준비하면 시작 버튼이 활성화됩니다
+            </div>
+          </div>
+
+          <!-- 오른쪽: 채팅 + 게임 설명 -->
+          <div class="right-section">
+            <!-- 게임 규칙 요약 -->
+            <div class="rules-panel">
+              <h3><i class="fas fa-scroll"></i> 게임 규칙</h3>
+              <div class="rules-content">
+                <div class="rule-item"><span class="role-badge citizen">시민 3명</span> 지형 활용, 정보 수집 전달</div>
+                <div class="rule-item"><span class="role-badge tanker">탱커 1명</span> 전투 가능, 시민 근처 시 방어↑</div>
+                <div class="rule-item"><span class="role-badge healer">힐러 1명</span> 전투 가능, 시민 근처 시 치유↑</div>
+                <div class="rule-item"><span class="role-badge mafia">마피아 1명</span> 전체 시야, 카메라 3개 설치</div>
+                <div class="rule-item"><span class="role-badge spy">스파이 1명</span> 마피아 팀, 정보 교란</div>
+                <div class="rule-divider"></div>
+                <div class="rule-item"><i class="fas fa-skull"></i> 시민팀: 마피아 처형 시 승리</div>
+                <div class="rule-item"><i class="fas fa-mask"></i> 마피아팀: 시민 전원 제거 시 승리</div>
+                <div class="rule-item"><i class="fas fa-map"></i> 5턴마다 맵 1개 구역 붕괴</div>
+              </div>
+            </div>
+
+            <!-- 채팅창 -->
+            <div class="chat-panel">
+              <h3><i class="fas fa-comments"></i> 채팅</h3>
+              <div class="chat-messages" id="lobbyChatMessages"></div>
+              <div class="chat-input-row">
+                <input type="text" id="lobbyChatInput" placeholder="메시지를 입력하세요..." maxlength="200"
+                       onkeydown="if(event.key==='Enter') lobby.sendLobbyChat()">
+                <button class="btn-send" onclick="lobby.sendLobbyChat()">
+                  <i class="fas fa-paper-plane"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 역할 공개 오버레이 -->
+  <div class="role-reveal-overlay hidden" id="roleRevealOverlay">
+    <div class="role-reveal-container">
+      <p class="reveal-title">당신의 역할이 공개됩니다...</p>
+      <div class="role-card" id="roleCard">
+        <div class="card-inner" id="cardInner">
+          <div class="card-front">
+            <div class="card-question">?</div>
+          </div>
+          <div class="card-back" id="cardBack">
+            <div class="role-icon-large" id="revealRoleIcon"></div>
+            <div class="role-name-reveal" id="revealRoleName"></div>
+            <div class="role-team-reveal" id="revealRoleTeam"></div>
+            <div class="role-desc-reveal" id="revealRoleDesc"></div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal-countdown">
+        <span id="revealCountdown">게임이 곧 시작됩니다...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 연결 상태 -->
+  <div class="connection-status" id="connectionStatus">
+    <i class="fas fa-circle"></i> <span id="connectionText">연결 중...</span>
+  </div>
+
+  <!-- 알림 토스트 -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/lobby.js"></script>
+</body>
+</html>

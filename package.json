@@ -1,0 +1,24 @@
+{
+  "name": "shadowland",
+  "version": "1.0.0",
+  "description": "Shadow Land - 7인 멀티플레이어 다크 판타지 게임",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.14.2",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": ["game", "multiplayer", "websocket", "fantasy"],
+  "author": "ShadowLand Team",
+  "license": "MIT"
+}

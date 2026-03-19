@@ -1,0 +1,784 @@
+/* ============================================================
+   Shadow Land — lobby.css
+   다크 판타지 테마 로비 스타일
+   ============================================================ */
+
+:root {
+  --bg-deep: #0a0a1a;
+  --bg-dark: #0f0f28;
+  --bg-mid: #141432;
+  --bg-panel: #1a1a3e;
+  --bg-card: #1e1e48;
+  --gold: #c4a35a;
+  --gold-bright: #f0c050;
+  --gold-dim: #8a7240;
+  --red-danger: #e63946;
+  --green-safe: #2dc653;
+  --blue-citizen: #4a9eff;
+  --teal-tanker: #00e5cc;
+  --healer-green: #2dc653;
+  --mafia-red: #e63946;
+  --spy-purple: #9b5de5;
+  --text-primary: #e8e0d0;
+  --text-secondary: #a09070;
+  --text-dim: #60506a;
+  --border-subtle: rgba(196, 163, 90, 0.2);
+  --border-glow: rgba(196, 163, 90, 0.5);
+  --shadow-gold: 0 0 20px rgba(196, 163, 90, 0.3);
+  --shadow-dark: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --ff-title: 'Cinzel', serif;
+  --ff-body: 'Rajdhani', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  min-height: 100vh;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--ff-body);
+  overflow-x: hidden;
+}
+
+/* --- 파티클 배경 --- */
+.particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.particle {
+  position: absolute;
+  width: 2px; height: 2px;
+  background: var(--gold);
+  border-radius: 50%;
+  opacity: 0;
+  animation: floatUp var(--dur, 8s) var(--delay, 0s) infinite;
+}
+@keyframes floatUp {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.2; }
+  100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+}
+
+/* --- 로비 래퍼 --- */
+.lobby-wrapper {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- 헤더 --- */
+.lobby-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 28px 40px 20px;
+  background: linear-gradient(180deg, rgba(10,10,26,0.98) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.title-block {
+  text-align: center;
+}
+
+.game-title {
+  font-family: var(--ff-title);
+  font-size: clamp(2rem, 5vw, 3.8rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, #c4a35a 0%, #f0c050 40%, #c4a35a 60%, #8a6020 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 0.2em;
+  text-shadow: none;
+  filter: drop-shadow(0 0 20px rgba(196,163,90,0.6));
+  animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+  from { filter: drop-shadow(0 0 10px rgba(196,163,90,0.4)); }
+  to   { filter: drop-shadow(0 0 30px rgba(196,163,90,0.9)); }
+}
+
+.game-subtitle {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+
+.title-decoration {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.title-decoration span {
+  display: block;
+  height: 2px;
+  background: var(--gold);
+  border-radius: 2px;
+  animation: decorPulse 2s infinite alternate;
+}
+.title-decoration span:nth-child(1) { width: 60px; }
+.title-decoration span:nth-child(2) { width: 30px; opacity: 0.6; }
+.title-decoration span:nth-child(3) { width: 10px; opacity: 0.3; }
+.title-decoration.right span { order: -1; }
+@keyframes decorPulse {
+  from { opacity: 0.4; }
+  to   { opacity: 1; }
+}
+
+/* --- 메인 콘텐츠 --- */
+.lobby-main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 32px 20px;
+}
+
+/* --- 패널 --- */
+.panel {
+  width: 100%;
+  max-width: 1100px;
+}
+
+.panel-inner {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-glow);
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: var(--shadow-gold), var(--shadow-dark);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.panel-title {
+  font-family: var(--ff-title);
+  font-size: 1.4rem;
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 28px;
+  gap: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- 입력 그룹 --- */
+.input-group {
+  margin-bottom: 20px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 14px 18px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: var(--ff-body);
+  font-size: 1rem;
+  font-weight: 500;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  outline: none;
+}
+
+.input-group input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(196,163,90,0.3);
+}
+
+.input-group input::placeholder { color: var(--text-dim); }
+
+/* --- 버튼 --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 28px;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--ff-body);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s;
+  letter-spacing: 0.05em;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #b8923a, #d4af50);
+  color: #1a0a00;
+  box-shadow: 0 4px 15px rgba(196,163,90,0.4);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #d4af50, #f0c050);
+  box-shadow: 0 6px 20px rgba(196,163,90,0.6);
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+}
+.btn-secondary:hover {
+  background: rgba(196,163,90,0.15);
+  box-shadow: 0 0 12px rgba(196,163,90,0.3);
+}
+
+.entry-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.entry-hint {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-top: 16px;
+}
+
+/* --- 로비 패널 --- */
+.lobby-panel { max-width: 1100px; margin: 0 auto; }
+
+.lobby-content {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 24px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-glow);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: var(--shadow-gold), var(--shadow-dark);
+}
+
+/* --- 섹션 헤더 --- */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.section-header h2 {
+  font-family: var(--ff-title);
+  font-size: 1.2rem;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.room-code-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.code-badge {
+  background: var(--bg-deep);
+  border: 1px solid var(--gold);
+  color: var(--gold-bright);
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-family: monospace;
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+}
+
+.btn-copy {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px 8px;
+  transition: color 0.2s;
+}
+.btn-copy:hover { color: var(--gold); }
+
+/* --- 플레이어 슬롯 --- */
+.player-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 300px;
+}
+
+.player-slot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--bg-dark);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.player-slot.occupied {
+  border-color: rgba(196,163,90,0.3);
+  background: var(--bg-mid);
+}
+
+.player-slot.ready-slot {
+  border-color: var(--green-safe);
+  box-shadow: 0 0 10px rgba(45,198,83,0.2);
+}
+
+.player-slot.empty-slot {
+  opacity: 0.4;
+  border-style: dashed;
+}
+
+.slot-number {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.slot-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  border: 2px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.slot-name {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.slot-empty-text {
+  flex: 1;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.slot-status {
+  font-size: 0.8rem;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.slot-status.ready-tag   { background: rgba(45,198,83,0.2); color: var(--green-safe); border: 1px solid var(--green-safe); }
+.slot-status.waiting-tag { background: rgba(196,163,90,0.1); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+.slot-status.you-tag     { background: rgba(74,158,255,0.15); color: var(--blue-citizen); border: 1px solid var(--blue-citizen); }
+
+.slot-me-indicator {
+  font-size: 0.7rem;
+  color: var(--blue-citizen);
+  letter-spacing: 0.05em;
+}
+
+/* --- 로비 액션 --- */
+.lobby-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.btn-ready {
+  flex: 1;
+  padding: 14px;
+  background: transparent;
+  border: 2px solid var(--green-safe);
+  color: var(--green-safe);
+  border-radius: 10px;
+  font-family: var(--ff-body);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-ready:hover, .btn-ready.active {
+  background: rgba(45,198,83,0.2);
+  box-shadow: 0 0 15px rgba(45,198,83,0.4);
+}
+.btn-ready.active {
+  background: rgba(45,198,83,0.25);
+}
+
+.btn-start {
+  flex: 1;
+  padding: 14px;
+  background: linear-gradient(135deg, #b83030, #e63946);
+  border: none;
+  color: white;
+  border-radius: 10px;
+  font-family: var(--ff-body);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 15px rgba(230,57,70,0.4);
+}
+.btn-start:hover {
+  background: linear-gradient(135deg, #e63946, #ff5060);
+  box-shadow: 0 6px 20px rgba(230,57,70,0.6);
+  transform: translateY(-2px);
+}
+
+.start-hint {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+/* --- 오른쪽 섹션 --- */
+.right-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* --- 규칙 패널 --- */
+.rules-panel {
+  background: var(--bg-dark);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+.rules-panel h3 {
+  font-family: var(--ff-title);
+  font-size: 0.95rem;
+  color: var(--gold);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rules-content {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rule-item {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rule-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 4px 0;
+}
+
+.role-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.role-badge.citizen { background: rgba(74,158,255,0.2); color: #4a9eff; border: 1px solid #4a9eff; }
+.role-badge.tanker  { background: rgba(0,229,204,0.2);  color: #00e5cc; border: 1px solid #00e5cc; }
+.role-badge.healer  { background: rgba(45,198,83,0.2);  color: #2dc653; border: 1px solid #2dc653; }
+.role-badge.mafia   { background: rgba(230,57,70,0.2);  color: #e63946; border: 1px solid #e63946; }
+.role-badge.spy     { background: rgba(155,93,229,0.2); color: #9b5de5; border: 1px solid #9b5de5; }
+
+/* --- 채팅 --- */
+.chat-panel {
+  background: var(--bg-dark);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.chat-panel h3 {
+  font-family: var(--ff-title);
+  font-size: 0.95rem;
+  color: var(--gold);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-messages {
+  flex: 1;
+  min-height: 160px;
+  max-height: 200px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+  margin-bottom: 10px;
+}
+
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-track { background: transparent; }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 2px; }
+
+.chat-msg {
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.chat-msg .msg-name { color: var(--gold-dim); font-weight: 600; }
+.chat-msg .msg-text { color: var(--text-secondary); }
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input-row input {
+  flex: 1;
+  padding: 9px 14px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-family: var(--ff-body);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.chat-input-row input:focus { border-color: var(--gold); }
+
+.btn-send {
+  padding: 9px 14px;
+  background: var(--gold-dim);
+  border: none;
+  border-radius: 6px;
+  color: #1a0a00;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 0.9rem;
+}
+.btn-send:hover { background: var(--gold); }
+
+/* --- 역할 공개 오버레이 --- */
+.role-reveal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(8px);
+}
+
+.role-reveal-container {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.reveal-title {
+  font-family: var(--ff-title);
+  font-size: 1.3rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.1em;
+  animation: fadeInDown 0.6s ease;
+}
+
+/* --- 플립 카드 --- */
+.role-card {
+  width: 300px;
+  height: 400px;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-inner.flipped { transform: rotateY(180deg); }
+
+.card-front, .card-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.card-front {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 40px rgba(196,163,90,0.4);
+}
+
+.card-question {
+  font-family: var(--ff-title);
+  font-size: 8rem;
+  color: var(--gold);
+  animation: questionPulse 1.5s infinite;
+}
+@keyframes questionPulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+.card-back {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  border: 2px solid var(--gold);
+  transform: rotateY(180deg);
+  gap: 16px;
+}
+
+.role-icon-large { font-size: 5rem; }
+.role-name-reveal {
+  font-family: var(--ff-title);
+  font-size: 1.8rem;
+  color: var(--gold);
+  font-weight: 700;
+}
+.role-team-reveal {
+  font-size: 0.9rem;
+  padding: 4px 16px;
+  border-radius: 20px;
+  border: 1px solid currentColor;
+  font-weight: 600;
+}
+.role-desc-reveal {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.6;
+  max-width: 240px;
+}
+
+.reveal-countdown {
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  animation: fadeIn 1s ease 1s both;
+}
+
+/* --- 연결 상태 --- */
+.connection-status {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  background: rgba(10,10,26,0.8);
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border-subtle);
+  z-index: 100;
+}
+.connection-status .fa-circle { font-size: 0.6rem; }
+.connection-status.connected { color: var(--green-safe); border-color: var(--green-safe); }
+.connection-status.disconnected { color: var(--red-danger); border-color: var(--red-danger); }
+
+/* --- 토스트 알림 --- */
+.toast-container {
+  position: fixed;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 500;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-family: var(--ff-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+  pointer-events: all;
+  white-space: nowrap;
+}
+.toast.info    { background: var(--bg-panel); border: 1px solid var(--gold); color: var(--gold); }
+.toast.success { background: rgba(45,198,83,0.2); border: 1px solid var(--green-safe); color: var(--green-safe); }
+.toast.error   { background: rgba(230,57,70,0.2); border: 1px solid var(--red-danger); color: var(--red-danger); }
+
+@keyframes toastIn  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* --- 유틸 --- */
+.hidden { display: none !important; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- 반응형 --- */
+@media (max-width: 900px) {
+  .lobby-content {
+    grid-template-columns: 1fr;
+  }
+  .lobby-header { padding: 20px; }
+  .title-decoration { display: none; }
+}
